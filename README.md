@@ -1,84 +1,75 @@
-# 🚀 Smart Multi-Branch Career Skill Gap Detector
+# Smart Multi-Branch Career Skill Gap Detector
 
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![Architecture](https://img.shields.io/badge/Architecture-Standard_Library_HTTP-brightgreen)](https://docs.python.org/3/library/http.server.html)
-[![Zero-Dependencies](https://img.shields.io/badge/Dependencies-Zero_External-success)](https://pypi.org/)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Python_Stdlib_Only-brightgreen)](https://docs.python.org/3/library/http.server.html)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A web-based engineering career advising application built with pure Python that compares a student's current skill profile against industry role requirements, computes a role readiness match score, and generates a tailored learning roadmap.
+A zero-dependency web application built with Python's standard library (`http.server`) that compares an engineering student's current technical skills against target industry role benchmarks, computes a role readiness percentage, identifies missing skills, and renders a structured learning roadmap.
 
 ---
 
-## 🌟 Key Features
+## Problem Statement
 
-- **Multi-Branch Coverage:** Supports 6 engineering disciplines:
-  - Computer Science & Engineering (CS)
-  - Mechanical Engineering
-  - Electronics & Communication (ECE)
-  - Electrical & Electronics (EEE)
-  - VLSI Design & Embedded Systems
-  - Civil Engineering
-- **Automated Skill Deficit Analysis:** Identifies precise missing technical competencies.
-- **Match Readiness Score:** Computes real-time percentage readiness.
-- **Dynamic Learning Roadmap:** Generates structured step-by-step roadmaps to close identified skill gaps.
-- **Zero External Dependencies:** Built entirely with Python's standard library (`http.server`, `urllib.parse`, `json`).
+Engineering students preparing for internships and campus placements often struggle to gauge how closely their current skillset matches specific industry roles or what to learn next. Many existing tools are bloated or locked behind accounts.
+
+**Skill Gap Detector** provides an instant, self-contained diagnostic engine that runs anywhere Python is installed—requiring zero third-party packages or API keys.
 
 ---
 
-## 🏗️ Architecture & Data Flow
+## Key Features
+
+- **Multi-Branch Role Taxonomy (`roles.json`)**: Covers **3 engineering disciplines and 21 industry roles**:
+  - **Computer Science (10 roles):** Python Developer, Backend Developer, Frontend Developer, Full Stack Developer, Data Analyst, Data Scientist, AI Engineer, DevOps Engineer, Cybersecurity Analyst, Cloud Engineer
+  - **Mechanical (6 roles):** CAD Engineer, Design Engineer, Production Engineer, Maintenance Engineer, Thermal Engineer, Automobile Engineer
+  - **ECE (5 roles):** Embedded Engineer, IoT Engineer, Signal Processing Engineer, Communication Engineer, Electronics Design Engineer
+- **Automated Skill Gap Analysis**: Case-insensitive matching of comma-separated student skills against each role's required competencies.
+- **Role Readiness Score**: Computes real-time match percentage (`0–100%`) and highlights exact missing skills.
+- **Role-Specific Learning Roadmaps**: Renders a step-by-step curriculum tailored to the selected role.
+- **Defensive Web Handling (`server.py`)**: Includes path normalization to prevent directory traversal on static assets and `html.escape()` sanitization on rendered output to mitigate XSS.
+
+---
+
+## Architecture & Workflow
 
 ```mermaid
 flowchart LR
-    A[Student Input:<br>Branch, Role, Skills] --> B[POST /analyze<br>server.py]
-    B --> C[(roles.json<br>Industry Benchmarks)]
-    C --> D[Gap Comparison &<br>Percentage Calculator]
-    D --> E[Rendered Report Card<br>result.html]
+    A["Student Input (index.html)<br/>Branch, Role, Skills"] --> B["POST /analyze<br/>(server.py)"]
+    B --> C[("roles.json<br/>3 Branches / 21 Roles")]
+    C --> D["Skill Deficit &<br/>Readiness % Engine"]
+    D --> E["Sanitized HTML Report<br/>(result.html)"]
 ```
 
 ---
 
-## 🛠️ Tech Stack
+## Technology Stack
 
-| Component | Technology | Role |
+| Layer | Technology | Purpose |
 | :--- | :--- | :--- |
-| **Backend** | Python (`http.server`) | HTTP request routing and score computation |
-| **Data Store** | JSON (`roles.json`) | Engineering branch skill taxonomies & roadmaps |
-| **Frontend** | HTML5 & CSS3 | User input interface & visual dashboard |
+| **Backend** | Python 3 (`http.server`, `urllib.parse`, `json`, `html`, `os`) | Static file serving, `/analyze` form handler, readiness scoring |
+| **Data Store** | JSON (`roles.json`) | Role skill matrices and learning roadmaps |
+| **Frontend** | HTML5, CSS3 (`index.html`, `result.html`, `style.css`) | Input form and diagnostic report view |
 
 ---
 
-## ⚙️ How It Works
-
-1. **Select Branch:** Choose your engineering domain.
-2. **Select Target Role:** Choose desired career specializations.
-3. **Enter Skills:** Input acquired technical skills (comma-separated).
-4. **Instant Diagnostic:** Receive readiness percentage, missing prerequisites, and customized curriculum roadmap.
-
----
-
-## 🚀 Getting Started
+## Installation & Execution
 
 ### Prerequisites
-- Python 3.8+ (No `pip install` required!)
+- Python 3.8+ (no external packages or `.env` configuration required)
 
-### 1. Clone the Repository
+### Run Locally
 ```bash
 git clone https://github.com/usha1101/skill-gap-detector.git
 cd skill-gap-detector
-```
-
-### 2. Run the Local Server
-```bash
 python server.py
 ```
 
-### 3. Open in Browser
-Navigate to:  
-`http://localhost:8000`
+Open `http://localhost:8000` in your browser.
+
+> **Configuration Note:** No external API keys or environment variables are required. The listening port defaults to `8000` (`PORT = 8000` in `server.py`).
 
 ---
 
-## 📸 Application Screenshots
+## Application Screenshots
 
 <p align="center">
   <img width="850" alt="Career Skill Gap Detector Form" src="https://github.com/user-attachments/assets/33f39d44-0684-4fda-b2d9-3fa88f6e442c" />
@@ -94,29 +85,57 @@ Navigate to:
 
 ---
 
-## 📂 Repository Structure
+## Project Structure
 
 ```text
 skill-gap-detector/
-├── .gitignore       # Python cache rules
-├── README.md        # Project guide and architecture documentation
-├── index.html       # Student input form
-├── result.html      # Analysis results and roadmap template
-├── roles.json       # Industry role skills taxonomy and roadmap dictionary
-├── server.py        # Lightweight HTTP server & analytical engine
-└── style.css        # Clean UI styling
+├── .gitignore       # Python cache ignore rules
+├── LICENSE          # MIT License
+├── README.md        # Project documentation
+├── index.html       # Student branch/role/skill input form
+├── result.html      # Diagnostic readiness & roadmap report template
+├── roles.json       # Skill taxonomy & roadmaps (3 branches, 21 roles)
+├── server.py        # Standard-library HTTP server & skill-gap analyzer
+└── style.css        # UI styling
 ```
 
 ---
 
-## 👩‍💻 Author
+## Verification & Smoke Test
 
-**Ushashree M**  
-- B.Tech Artificial Intelligence & Data Science, Reva University  
-- GitHub: [@usha1101](https://github.com/usha1101)  
+Verify HTTP routing and `/analyze` end-to-end without leaving a background process running:
+
+```bash
+python -c "
+import threading, urllib.request, urllib.parse
+from http.server import HTTPServer
+import server
+srv = HTTPServer(('127.0.0.1', 0), server.Handler)
+port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+r1 = urllib.request.urlopen(f'http://127.0.0.1:{port}/')
+data = urllib.parse.urlencode({'branch':'Computer Science','role':'AI Engineer','skills':'Python, Machine Learning'}).encode()
+r2 = urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{port}/analyze', data=data, method='POST'))
+body = r2.read().decode()
+print('GET /:', r1.status, 'POST /analyze:', r2.status, 'Role rendered:', 'AI Engineer' in body)
+srv.shutdown()
+"
+```
+
+**Verified Output:**
+```text
+GET /: 200 POST /analyze: 200 Role rendered: True
+```
 
 ---
 
-## 📄 License
+## Author
+
+**Ushashree M** — Computer Science & Engineering, REVA University  
+GitHub: [@usha1101](https://github.com/usha1101)
+
+---
+
+## License
 
 This project is licensed under the [MIT License](LICENSE).
